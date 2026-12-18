@@ -67,7 +67,7 @@ flowchart TD
     M --> V["QGIS: mapas de severidad"]
 ```
 
-Diagrama del trabajo, redibujado a partir del original de la presentación:
+Diagrama del trabajo realizado:
 
 ![Diagrama de flujo del trabajo](docs/figuras/02_diagrama_de_flujo.webp)
 
