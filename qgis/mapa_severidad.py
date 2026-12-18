@@ -1,7 +1,9 @@
 # Mapa de severidad dNBR con PyQGIS (QGIS 3.44).
 # Uso: python-qgis-ltr.bat mapa_severidad.py <carpeta_datos> <salida.png>
-# La carpeta debe tener dnbr7.tif (7 clases, 0 a 6) y perimetro.shp (IDECOR).
+# La carpeta debe tener delta__EDITADO.tif (export del script de GEE) y perimetro.shp (IDECOR).
 import os, sys
+import numpy as np
+from osgeo import gdal, ogr, osr
 from qgis.core import *
 from qgis.PyQt.QtGui import QColor, QFont
 from qgis.PyQt.QtCore import QPointF, QRectF, Qt
@@ -23,12 +25,44 @@ def fmt(size, bold=False, color='#1a1a1a'):
     f.setColor(QColor(color))
     return f
 
+# clasifica el dNBR con los umbrales del script de GEE y recorta al perímetro + 1 km
+gdal.UseExceptions()
+def clasificar(src_tif, shp, out_tif, buffer_m=1000):
+    r = gdal.Open(src_tif)
+    a = r.ReadAsArray().astype('float32')
+    clase = np.zeros(a.shape, 'uint8')
+    for t in (-1000, -251, -101, 99, 269, 439, 659, 2000):
+        clase += (a < t)
+    # 7 = rebrote alto ... 1 = severidad alta; se invierte a 0..6
+    clase = np.where((clase >= 1) & (clase <= 7), 7 - clase, 15).astype('uint8')
+    wgs = osr.SpatialReference(); wgs.ImportFromEPSG(4326)
+    wgs.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+    ds = ogr.Open(shp); lyr = ds.GetLayer()
+    sp = lyr.GetSpatialRef(); sp.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+    tr = osr.CoordinateTransformation(sp, wgs)
+    mem = ogr.GetDriverByName('Memory').CreateDataSource('m')
+    ml = mem.CreateLayer('p', wgs, ogr.wkbMultiPolygon)
+    for f in lyr:
+        g = f.GetGeometryRef().Buffer(buffer_m)
+        g.Transform(tr)
+        nf = ogr.Feature(ml.GetLayerDefn()); nf.SetGeometry(g); ml.CreateFeature(nf)
+    m = gdal.GetDriverByName('MEM').Create('', r.RasterXSize, r.RasterYSize, 1, gdal.GDT_Byte)
+    m.SetGeoTransform(r.GetGeoTransform()); m.SetProjection(r.GetProjection())
+    gdal.RasterizeLayer(m, [1], ml, burn_values=[1])
+    clase[m.ReadAsArray() != 1] = 15
+    o = gdal.GetDriverByName('GTiff').Create(out_tif, r.RasterXSize, r.RasterYSize, 1, gdal.GDT_Byte, ['COMPRESS=DEFLATE'])
+    o.SetGeoTransform(r.GetGeoTransform()); o.SetProjection(r.GetProjection())
+    b = o.GetRasterBand(1); b.WriteArray(clase); b.SetNoDataValue(15)
+    o = None
+
+clasificado = os.path.join(D, 'dnbr_clases.tif')
+clasificar(os.path.join(D, 'delta__EDITADO.tif'), os.path.join(D, 'perimetro.shp'), clasificado)
+
 # capas
 osm = QgsRasterLayer('type=xyz&url=https://tile.openstreetmap.org/{z}/{x}/{y}.png&zmax=19&zmin=0', 'OSM', 'wms')
 osm.setOpacity(0.6)
 
-dnbr = QgsRasterLayer(os.path.join(D, 'dnbr7.tif'), 'dNBR')
-dnbr.setCrs(crs)
+dnbr = QgsRasterLayer(clasificado, 'dNBR')
 clases = [
     (0, '#1f78b4', 'Rebrote alto'),
     (1, '#7fc3c0', 'Rebrote bajo'),
@@ -82,7 +116,7 @@ label('Severidad del incendio de Capilla del Monte, Córdoba (septiembre–octub
 label('UBICACIÓN RELATIVA', COLX, Y0, X0 + W - COLX, 11, 10, True)
 
 # mapa principal
-ext = dnbr.extent()
+ext = QgsCoordinateTransform(per.crs(), crs, proj).transformBoundingBox(per.extent()).buffered(1000)
 mx, my, mw, mh = 14, 26, 194, 150
 mp = QgsLayoutItemMap(lay)
 mp.attemptMove(QgsLayoutPoint(mx, my, MM)); mp.attemptResize(QgsLayoutSize(mw, mh, MM))

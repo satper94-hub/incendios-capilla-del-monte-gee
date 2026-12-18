@@ -39,6 +39,14 @@ docs/figuras/                         mapas y diagrama del trabajo
 2. Crear los imports con estos nombres: `geometry` (área de estudio) y `bosque`, `suelo`, `agua`, `zonas_quemadas`, `asentamientos` (muestras filtradas por `label` 1 a 5). El parámetro `imageVisParam` está escrito al comienzo del script.
 3. Ejecutar. La consola muestra la superficie por clase de severidad y la importancia de variables del RF, y el mapa se reemplaza por la vista dividida.
 
+El mapa de severidad del comienzo sale de ese mismo script: se exporta el dNBR (`delta_EDITADO`, en la pestaña Tasks) y se corre `qgis/mapa_severidad.py` con el perímetro de IDECOR:
+
+```
+python-qgis-ltr.bat qgis/mapa_severidad.py <carpeta con delta__EDITADO.tif y perimetro.shp> mapa.png
+```
+
+El script de QGIS clasifica el dNBR con los mismos umbrales de Earth Engine, lo recorta al perímetro más 1 km y arma la composición.
+
 App publicada: [Visualizador dNBR vs Random Forest](https://ee-pedropablofuentes133.projects.earthengine.app/view/visualizador-dnbr-vs-random-forest).
 
 ## Flujo de procesamiento
