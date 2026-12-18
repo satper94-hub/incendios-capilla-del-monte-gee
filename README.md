@@ -1,6 +1,6 @@
 # Severidad del incendio de Capilla del Monte 2024 con dNBR y Random Forest en Google Earth Engine
 
-Trabajo final grupal (Grupo 9) presentado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, en diciembre de 2024. Equipo de Argentina y Perú.
+Trabajo final grupal (Grupo 9) del taller *Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine* (2024), dictado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, dentro de los cursos de capacitación de la Red Latinoamericana de Teledetección e Incendios Forestales (RedLaTIF). Los resultados del taller se expusieron en la reunión de la RedLaTIF del 3 y 4 de diciembre de 2024 en la Universidad de Medellín, Colombia. Equipo de Argentina y Perú.
 
 Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, Jhonsy Omar Silva López, Jorge David Giménez y Jean Carlos Perez Vega.
 
@@ -8,7 +8,11 @@ Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, Jhonsy
 
 ## Resumen
 
-Entre el 19 de septiembre y el 3 de octubre de 2024 un incendio recorrió las sierras alrededor de Capilla del Monte, en los departamentos Punilla, Ischilín, Totoral, Colón y Cruz del Eje. Con imágenes Sentinel-2 antes y después del fuego calculamos el dNBR y su clasificación de severidad, y separamos el área quemada con una clasificación Random Forest de cinco clases. El resultado se comparó con el perímetro publicado por IDECOR y se complementó con focos de calor FIRMS, aerosoles de Sentinel-5P y la serie de NDVI previa al incendio.
+Entre el 19 de septiembre y el 3 de octubre de 2024 un incendio recorrió las sierras alrededor de Capilla del Monte, en los departamentos Punilla, Ischilín, Totoral, Colón y Cruz del Eje. Con mosaicos Sentinel-2 de antes y después del fuego calculamos el dNBR y su clasificación de severidad, y separamos el área quemada con una clasificación Random Forest de cinco clases. El resultado se comparó con el perímetro publicado por IDECOR y se complementó con focos de calor FIRMS, aerosoles de Sentinel-5P y la serie de NDVI previa al incendio.
+
+## Imágenes pre y post
+
+No se trabajó con una sola imagen ni con un promedio. Para cada período (pre: 1 al 31 de agosto de 2024; post: 15 de septiembre al 9 de octubre de 2024) se toman todas las escenas Sentinel-2 con menos de 20 % de nubes, se enmascaran las nubes con la banda QA60 y se arma un mosaico con `mosaic()`, que en cada píxel se queda con la escena más reciente sin nubes. Sobre esos dos mosaicos se calculan el NBR, el dNBR, los índices y la clasificación.
 
 ## Origen del código
 
@@ -132,7 +136,7 @@ Los mapas se hicieron en QGIS en POSGAR 2007 / Argentina 4. Van en el orden de l
 
 ![Severidad dNBR](docs/figuras/09_severidad_dnbr.webp)
 
-**Clasificación Random Forest.** Cinco clases: bosque, suelo/cultivo/pastizal, agua, zona quemada y asentamiento. La zona quemada ocupa casi todo el perímetro de IDECOR; la imagen usada es Sentinel-2 del 3 de octubre de 2024.
+**Clasificación Random Forest.** Cinco clases: bosque, suelo/cultivo/pastizal, agua, zona quemada y asentamiento. La clasificación se hizo sobre el mosaico post incendio; la zona quemada ocupa casi todo el perímetro de IDECOR.
 
 ![Random Forest](docs/figuras/10_random_forest.webp)
 
@@ -146,8 +150,7 @@ Los mapas se hicieron en QGIS en POSGAR 2007 / Argentina 4. Van en el orden de l
 
 ## Limitaciones
 
-- La máscara de nubes usa la banda QA60, que es gruesa; con la banda SCL o Cloud Score+ el enmascarado sería más fino.
-- `mosaic()` toma el último píxel válido de cada período en lugar de una mediana.
+- Los mosaicos se arman con `mosaic()`, que toma el píxel más reciente sin nubes; una mediana del período sería menos sensible a una escena puntual.
 - El RF se entrenó con todas las muestras, sin separar un conjunto de validación; la única evaluación es contra el perímetro de IDECOR y solo para quemado y no quemado.
 - El NDII y la altitud SRTM se calculan pero no entran al RF.
 - La resolución temporal de Sentinel-2 y la nubosidad limitan qué fechas se pueden usar justo después del fuego.
@@ -171,4 +174,4 @@ Las herramientas son de acceso libre, cubren áreas grandes con bajo costo de c�
 
 ## Cita
 
-Asis, G., Fuentes Montesinos, P. P., Ascolani, F., Silva López, J. O., Giménez, J. D. y Perez Vega, J. C. (2024). *Análisis espacial de incendios forestales del año 2024 mediante Google Earth Engine en la zona de Capilla del Monte, Córdoba, Argentina* [trabajo final]. Instituto Gulich (UNC–CONAE).
+Asis, G., Fuentes Montesinos, P. P., Ascolani, F., Silva López, J. O., Giménez, J. D. y Perez Vega, J. C. (2024). *Análisis espacial de incendios forestales del año 2024 mediante Google Earth Engine en la zona de Capilla del Monte, Córdoba, Argentina* [trabajo final del taller]. Instituto Gulich (UNC–CONAE). Presentado en la reunión de la RedLaTIF, Medellín, Colombia.
