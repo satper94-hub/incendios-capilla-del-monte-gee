@@ -1,6 +1,6 @@
 # Severidad del incendio de Capilla del Monte 2024 con dNBR y Random Forest en Google Earth Engine
 
-Trabajo final grupal del taller *Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine* (2024), dictado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, dentro de los cursos de capacitación de la Red Latinoamericana de Teledetección e Incendios Forestales (RedLaTIF). Los resultados del taller se expusieron en la reunión de la RedLaTIF del 3 y 4 de diciembre de 2024 en la Universidad de Medellín, Colombia. Equipo de Argentina y Perú.
+Trabajo final grupal del taller *Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine* (2024), dictado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, dentro de los cursos de capacitación de la Red Latinoamericana de Teledetección e Incendios Forestales (RedLaTIF). Los resultados del taller se expusieron en la reunión de la RedLaTIF del 3 y 4 de diciembre de 2024. Equipo de Argentina y Perú.
 
 Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, Jhonsy Omar Silva López, Jorge David Giménez y Jean Carlos Perez Vega.
 
