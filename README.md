@@ -2,20 +2,9 @@
 
 Trabajo final grupal (Grupo 9) presentado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, en diciembre de 2024. Equipo de Argentina y Perú.
 
-## Autores
+Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, Jhonsy Omar Silva López, Jorge David Giménez y Jean Carlos Perez Vega.
 
-| Autor | Formación | Parte del trabajo |
-|---|---|---|
-| Gastón Asis | Ing. Ambiental (UNC) | actores locales |
-| Pedro Pablo Fuentes Montesinos | Ing. Ambiental (UNALM) | análisis temporal y app de Earth Engine |
-| Federico Ascolani | Lic. en Recursos Naturales (UNR) | herramientas y datos |
-| Jhonsy Omar Silva López | Ing. Ambiental (UNALM) | emisiones y mapas de severidad |
-| Jorge David Giménez | Lic. en Sistemas Aeroespaciales (IUA) | condiciones previas, focos de calor y resultados |
-| Jean Carlos Perez Vega | Físico (UNMSM) | mosaicos Sentinel-2, índices, severidad dNBR y Random Forest |
-
-El reparto sale del plan del trabajo; mapas, conclusiones y propuestas se hicieron en conjunto.
-
-![Severidad del incendio según el dNBR](docs/figuras/09_severidad_dnbr.webp)
+![Severidad del incendio según el dNBR](docs/figuras/mapa_severidad_dnbr.webp)
 
 ## Resumen
 
@@ -33,6 +22,7 @@ Durante el trabajo hubo varias versiones del script (otras fechas, seis clases, 
 
 ```
 gee/severidad_dnbr_random_forest.js   script de Earth Engine (versión final)
+qgis/mapa_severidad.py                composición del mapa de severidad con PyQGIS
 data/area_estudio.geojson             rectángulo del área de estudio
 data/muestras_entrenamiento.geojson   308 muestras de entrenamiento (label 1 a 5)
 resultados/tablas/                    tablas de la presentación en CSV
@@ -77,7 +67,7 @@ flowchart TD
     M --> V["QGIS: mapas de severidad"]
 ```
 
-Diagrama original del trabajo:
+Diagrama del trabajo, redibujado a partir del original de la presentación:
 
 ![Diagrama de flujo del trabajo](docs/figuras/02_diagrama_de_flujo.webp)
 
@@ -112,33 +102,45 @@ Según la cobertura de IDECOR (2023), lo quemado fue sobre todo matorral o arbus
 
 ## Mapas
 
-Mapas hechos en QGIS por el grupo (POSGAR 2007 / Argentina 4).
+Los mapas se hicieron en QGIS en POSGAR 2007 / Argentina 4. Van en el orden de la presentación: antes, durante y después del incendio.
 
-**Zona de trabajo y extensión del incendio** (19/09 al 03/10/2024)
+**Zona de trabajo.** El incendio afectó cinco departamentos del norte de Córdoba: Punilla, Ischilín, Totoral, Colón y Cruz del Eje. El perímetro rodea Capilla del Monte por el sur y el este y llega hasta las cercanías de La Cumbre y Ascochinga.
 
 ![Zona de trabajo](docs/figuras/01_zona_de_trabajo.webp)
 
-**Antes del incendio.** Historial de incendios (un cuadro de la animación por año; en la imagen, 2009) y NDVI de febrero de 2024.
+**Historial de incendios.** El mapa superpone el incendio de 2024 a los incendios de años anteriores (datos de la Dirección de Gestión de Riesgos de IDECOR). Gran parte de la zona ya se había quemado antes, lo que muestra que el fuego es recurrente en estas sierras. La imagen es un cuadro de la animación de la presentación, el del año 2009.
 
 ![Historial de incendios](docs/figuras/03_historial_incendios.webp)
 
+**NDVI antes del incendio.** NDVI del 16 y 17 de febrero de 2024, con el perímetro del incendio. En pleno verano la vegetación estaba activa en casi toda el área; la serie temporal de LandViewer muestra que el NDVI medio bajó de cerca de 0,6 a fines de marzo a valores cercanos a 0,35 en los meses secos. El incendio llegó con la vegetación seca del final del invierno.
+
 ![NDVI previo al incendio](docs/figuras/05_ndvi_prefuego.webp)
 
-**Durante el incendio.** Focos de calor FIRMS del 20/09/2024 e índice de aerosoles de Sentinel-5P junto a la imagen VIIRS del 22/09/2024.
+**Focos de calor.** Focos de MODIS y VIIRS (FIRMS) del 20 de septiembre de 2024. Se concentran en el sector central del perímetro, entre Capilla del Monte y Los Cocos. Siguiendo los focos día a día se puede ver hacia dónde avanzó el fuego.
 
 ![Focos de calor](docs/figuras/06_focos_de_calor.webp)
 
+**Aerosoles.** A la izquierda, el índice de aerosoles de Sentinel-5P del 22 de septiembre de 2024; a la derecha, la imagen de reflectancia corregida de VIIRS del mismo día. Los valores más altos del índice coinciden con la columna de humo que se ve en VIIRS, que se desplaza hacia el este.
+
 ![Aerosoles Sentinel-5P](docs/figuras/07_aerosoles_sentinel5p.webp)
 
-**Después del incendio.** Imagen Sentinel-2 en falso color SWIR, severidad dNBR, clasificación Random Forest, comparación con IDECOR y cobertura del suelo afectada (IDECOR 2023).
+**Imagen Sentinel-2 en falso color.** Combinación SWIR (B12, B8A, B4) del 18 de septiembre de 2024, el día antes del inicio del incendio. Es la referencia de cómo estaba el área; en esta combinación la vegetación se ve verde y lo quemado en tonos oscuros, así que sirve para comparar con las imágenes posteriores.
 
 ![Imagen pre y post incendio](docs/figuras/08_imagen_pre_post.webp)
 
-![Severidad dNBR](docs/figuras/mapa_severidad_dnbr.webp)
+**Severidad dNBR.** Clases de severidad entre el mosaico de agosto y el de septiembre-octubre de 2024. Predomina la severidad moderada-baja (23 472 ha), seguida de la baja (9 218 ha) y la moderada-alta (8 519 ha). La severidad alta ocupa poco (112 ha) y aparece en manchas dentro de los sectores moderados. El mapa del comienzo es la versión nueva de este; en el borde del perímetro se ve la franja de 1 km que se dejó como área de influencia.
+
+![Severidad dNBR](docs/figuras/09_severidad_dnbr.webp)
+
+**Clasificación Random Forest.** Cinco clases: bosque, suelo/cultivo/pastizal, agua, zona quemada y asentamiento. La zona quemada ocupa casi todo el perímetro de IDECOR; la imagen usada es Sentinel-2 del 3 de octubre de 2024.
 
 ![Random Forest](docs/figuras/10_random_forest.webp)
 
+**Validación con IDECOR.** Compara la zona quemada del Random Forest con el perímetro oficial. En rosa, la coincidencia (38 958 ha); en azul, lo que IDECOR marca como quemado y el RF no (omisión, 3 088 ha); en amarillo, lo que el RF marca como quemado fuera del perímetro (comisión, 430 ha). La omisión es mayor que la comisión: el RF tiende a dejar afuera algo de área quemada antes que a sumar área de más.
+
 ![Validación con IDECOR](docs/figuras/11_validacion_idecor.webp)
+
+**Cobertura afectada.** Cruce del perímetro con la cobertura del suelo de IDECOR (2023). Se quemó sobre todo matorral o arbustal (38 %) y pastizal natural (37 %); el bosque representa el 15 %. El pastizal domina en el sector este y el matorral en el oeste.
 
 ![Cobertura afectada](docs/figuras/04_cobertura_afectada.webp)
 
@@ -156,7 +158,7 @@ La región del Valle de Punilla es muy vulnerable a los incendios forestales. El
 
 Las herramientas son de acceso libre, cubren áreas grandes con bajo costo de cómputo y permiten armar apps para los organismos responsables. Como siguientes pasos quedan mejorar la máscara de nubes, validar el RF con muestras independientes y llevar los mapas a talleres con actores locales para la prevención y la respuesta temprana.
 
-**Declaration of generative AI use.** The authors used Claude (Anthropic) only to organize this repository and write its documentation (README, results tables and the short comments in the code). The Google Earth Engine script is the authors' adaptation of the code from the workshop "Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine (2024)". The study design, training samples, processing, analysis, results, and conclusions were developed and validated by the authors.
+**Declaration of generative AI use.** The authors used Claude (Anthropic) only to organize this repository and write its documentation (README, results tables and the short comments in the code), to redraw the flowchart from the original one, and to write the PyQGIS script that lays out the severity map from the authors' dNBR classes and the IDECOR fire perimeter. The Google Earth Engine script is the authors' adaptation of the code from the workshop "Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine (2024)". The study design, training samples, processing, analysis, results, and conclusions were developed and validated by the authors.
 
 ## Referencias
 
