@@ -2,9 +2,20 @@
 
 Trabajo final grupal (Grupo 9) presentado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, en diciembre de 2024. Equipo de Argentina y Perú.
 
-Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, Jhonsy Omar Silva López, Jorge David Giménez y Jean Carlos Perez Vega.
+## Autores
 
-![Severidad del incendio según el dNBR](docs/figuras/mapa_severidad_dnbr.webp)
+| Autor | Formación | Parte del trabajo |
+|---|---|---|
+| Gastón Asis | Ing. Ambiental (UNC) | actores locales |
+| Pedro Pablo Fuentes Montesinos | Ing. Ambiental (UNALM) | análisis temporal y app de Earth Engine |
+| Federico Ascolani | Lic. en Recursos Naturales (UNR) | herramientas y datos |
+| Jhonsy Omar Silva López | Ing. Ambiental (UNALM) | emisiones y mapas de severidad |
+| Jorge David Giménez | Lic. en Sistemas Aeroespaciales (IUA) | condiciones previas, focos de calor y resultados |
+| Jean Carlos Perez Vega | Físico (UNMSM) | mosaicos Sentinel-2, índices, severidad dNBR y Random Forest |
+
+El reparto sale del plan del trabajo; mapas, conclusiones y propuestas se hicieron en conjunto.
+
+![Severidad del incendio según el dNBR](docs/figuras/09_severidad_dnbr.webp)
 
 ## Resumen
 
@@ -25,7 +36,7 @@ gee/severidad_dnbr_random_forest.js   script de Earth Engine (versión final)
 data/area_estudio.geojson             rectángulo del área de estudio
 data/muestras_entrenamiento.geojson   308 muestras de entrenamiento (label 1 a 5)
 resultados/tablas/                    tablas de la presentación en CSV
-docs/figuras/                         mapa de severidad dNBR
+docs/figuras/                         mapas y diagrama del trabajo
 ```
 
 ## Cómo correr el script
@@ -66,6 +77,10 @@ flowchart TD
     M --> V["QGIS: mapas de severidad"]
 ```
 
+Diagrama original del trabajo:
+
+![Diagrama de flujo del trabajo](docs/figuras/02_diagrama_de_flujo.webp)
+
 Fuera de Earth Engine se usaron focos de calor FIRMS (MODIS C6.1 y VIIRS de Suomi-NPP, NOAA-20 y NOAA-21), el índice de aerosoles de Sentinel-5P (Copernicus Browser), la serie de NDVI de febrero a septiembre de 2024 (EOS LandViewer) y capas de IDECOR (límites, red vial e hídrica, localidades, cuarteles de bomberos y cobertura del suelo 2023). Ese procesamiento no está en el repositorio.
 
 ## Resultados
@@ -94,6 +109,38 @@ Comparación del Random Forest con el perímetro de IDECOR (42 046 ha quemadas):
 | Fiabilidad del usuario | 0,989 |
 
 Según la cobertura de IDECOR (2023), lo quemado fue sobre todo matorral o arbustal (38 %) y pastizal natural (37 %), seguido de bosque (15 %) y arbustal con rocas (9 %). Punilla fue el departamento más afectado en 2024, con 21 185 ha. Las tablas completas están en `resultados/tablas/`.
+
+## Mapas
+
+Mapas hechos en QGIS por el grupo (POSGAR 2007 / Argentina 4).
+
+**Zona de trabajo y extensión del incendio** (19/09 al 03/10/2024)
+
+![Zona de trabajo](docs/figuras/01_zona_de_trabajo.webp)
+
+**Antes del incendio.** Historial de incendios (un cuadro de la animación por año; en la imagen, 2009) y NDVI de febrero de 2024.
+
+![Historial de incendios](docs/figuras/03_historial_incendios.webp)
+
+![NDVI previo al incendio](docs/figuras/05_ndvi_prefuego.webp)
+
+**Durante el incendio.** Focos de calor FIRMS del 20/09/2024 e índice de aerosoles de Sentinel-5P junto a la imagen VIIRS del 22/09/2024.
+
+![Focos de calor](docs/figuras/06_focos_de_calor.webp)
+
+![Aerosoles Sentinel-5P](docs/figuras/07_aerosoles_sentinel5p.webp)
+
+**Después del incendio.** Imagen Sentinel-2 en falso color SWIR, severidad dNBR, clasificación Random Forest, comparación con IDECOR y cobertura del suelo afectada (IDECOR 2023).
+
+![Imagen pre y post incendio](docs/figuras/08_imagen_pre_post.webp)
+
+![Severidad dNBR](docs/figuras/mapa_severidad_dnbr.webp)
+
+![Random Forest](docs/figuras/10_random_forest.webp)
+
+![Validación con IDECOR](docs/figuras/11_validacion_idecor.webp)
+
+![Cobertura afectada](docs/figuras/04_cobertura_afectada.webp)
 
 ## Limitaciones
 
