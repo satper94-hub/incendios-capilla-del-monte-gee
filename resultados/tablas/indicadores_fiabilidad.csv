@@ -1,0 +1,5 @@
+indicador,formula,valor
+fiabilidad_productor,A/(A+C),0.927
+fiabilidad_usuario,A/(A+B),0.989
+error_omision,1-FP,0.073
+error_comision,1-FU,0.011

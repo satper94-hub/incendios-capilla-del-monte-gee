@@ -1,0 +1,7 @@
+*.tif
+*.tiff
+*.zip
+*.pdf
+*.lock
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+clase,dnbr_min,dnbr_max,superficie_ha
+Nuevo rebrote alto,-1000,-251,3.78
+Nuevo rebrote bajo,-250,-101,7.69
+No quemado,-100,99,641.09
+Baja severidad,100,269,9218.09
+Moderada-baja severidad,270,439,23471.84
+Moderada-alta severidad,440,659,8519.48
+Alta severidad,660,2000,111.69

@@ -1,0 +1,125 @@
+# Severidad del incendio de Capilla del Monte 2024 con dNBR y Random Forest en Google Earth Engine
+
+Trabajo final grupal (Grupo 9) presentado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, en diciembre de 2024. Equipo de Argentina y Perú.
+
+Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, Jhonsy Omar Silva López, Jorge David Giménez y Jean Carlos Perez Vega.
+
+![Severidad del incendio según el dNBR](docs/figuras/mapa_severidad_dnbr.webp)
+
+## Resumen
+
+Entre el 19 de septiembre y el 3 de octubre de 2024 un incendio recorrió las sierras alrededor de Capilla del Monte, en los departamentos Punilla, Ischilín, Totoral, Colón y Cruz del Eje. Con imágenes Sentinel-2 antes y después del fuego calculamos el dNBR y su clasificación de severidad, y separamos el área quemada con una clasificación Random Forest de cinco clases. El resultado se comparó con el perímetro publicado por IDECOR y se complementó con focos de calor FIRMS, aerosoles de Sentinel-5P y la serie de NDVI previa al incendio.
+
+## Origen del código
+
+El script es una **adaptación** del código del taller *Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine (2024)*. La parte de severidad (máscara de nubes, intervalos del dNBR y cálculo de superficie por clase) sigue la práctica recomendada de UN-SPIDER para mapear severidad de incendios en Earth Engine.
+
+Lo que agregamos para este caso: área de estudio y fechas del incendio, muestras de entrenamiento de cinco clases, índices y pendiente como variables del Random Forest, la app con vista dividida dNBR vs RF y la comparación con IDECOR.
+
+Durante el trabajo hubo varias versiones del script (otras fechas, seis clases, promedio en lugar de mosaico). En el repositorio queda solo la versión final, la que produjo los resultados de la presentación.
+
+## Contenido del repositorio
+
+```
+gee/severidad_dnbr_random_forest.js   script de Earth Engine (versión final)
+data/area_estudio.geojson             rectángulo del área de estudio
+data/muestras_entrenamiento.geojson   308 muestras de entrenamiento (label 1 a 5)
+resultados/tablas/                    tablas de la presentación en CSV
+docs/figuras/                         mapa de severidad dNBR
+```
+
+## Cómo correr el script
+
+1. Subir los dos GeoJSON de `data/` como assets o dibujarlos en el [Code Editor](https://code.earthengine.google.com/).
+2. Crear los imports con estos nombres: `geometry` (área de estudio) y `bosque`, `suelo`, `agua`, `zonas_quemadas`, `asentamientos` (muestras filtradas por `label` 1 a 5). El parámetro `imageVisParam` está escrito al comienzo del script.
+3. Ejecutar. La consola muestra la superficie por clase de severidad y la importancia de variables del RF, y el mapa se reemplaza por la vista dividida.
+
+App publicada: [Visualizador dNBR vs Random Forest](https://ee-pedropablofuentes133.projects.earthengine.app/view/visualizador-dnbr-vs-random-forest).
+
+## Flujo de procesamiento
+
+```mermaid
+flowchart TD
+    A["Sentinel-2 SR Harmonized<br/>área de estudio, nubosidad < 20 %"] --> B["Pre incendio<br/>01–31 ago 2024"]
+    A --> C["Post incendio<br/>15 sep – 09 oct 2024"]
+    B --> D["Máscara QA60 y reflectancia 0–1"]
+    C --> E["Máscara QA60 y reflectancia 0–1"]
+    D --> F["Mosaico pre"]
+    E --> G["Mosaico post"]
+    F --> H["NBR pre"]
+    G --> I["NBR post"]
+    H --> J["dNBR = (NBR pre − NBR post) × 1000"]
+    I --> J
+    G --> K["Índices post<br/>NDVI, NDII, NDWI, EVI"]
+    S["SRTM 30 m"] --> L["Pendiente"]
+    J --> M["8 clases de severidad<br/>superficie en ha por clase"]
+    J --> N["dNBR suavizado 7×7"]
+    J --> O["Pila de variables<br/>B2 B3 B4 B8 B11 B12, dNBR,<br/>NDVI, NDWI, EVI, pendiente"]
+    K --> O
+    L --> O
+    P["308 muestras<br/>bosque, suelo, agua,<br/>quemado, urbano"] --> Q
+    O --> Q["Random Forest 50 árboles"]
+    Q --> R["Mapa de 5 clases<br/>e importancia de variables"]
+    N --> T["App: vista dividida dNBR vs RF"]
+    R --> T
+    R --> U["QGIS: comparación con el<br/>perímetro de IDECOR"]
+    M --> V["QGIS: mapas de severidad"]
+```
+
+Fuera de Earth Engine se usaron focos de calor FIRMS (MODIS C6.1 y VIIRS de Suomi-NPP, NOAA-20 y NOAA-21), el índice de aerosoles de Sentinel-5P (Copernicus Browser), la serie de NDVI de febrero a septiembre de 2024 (EOS LandViewer) y capas de IDECOR (límites, red vial e hídrica, localidades, cuarteles de bomberos y cobertura del suelo 2023). Ese procesamiento no está en el repositorio.
+
+## Resultados
+
+Superficie por clase de severidad (dNBR):
+
+| Clase | dNBR | ha |
+|---|---|---:|
+| Baja severidad | 100 a 269 | 9 218 |
+| Moderada-baja | 270 a 439 | 23 472 |
+| Moderada-alta | 440 a 659 | 8 519 |
+| Alta severidad | ≥ 660 | 112 |
+| No quemado | −100 a 99 | 641 |
+| Nuevo rebrote (bajo y alto) | < −100 | 11 |
+
+Las cuatro clases quemadas suman unas 41 300 ha; más de la mitad corresponde a severidad moderada-baja.
+
+Comparación del Random Forest con el perímetro de IDECOR (42 046 ha quemadas):
+
+| Indicador | Valor |
+|---|---:|
+| Coincidencia | 38 958 ha |
+| Omisión | 3 088 ha |
+| Comisión | 430 ha |
+| Fiabilidad del productor | 0,927 |
+| Fiabilidad del usuario | 0,989 |
+
+Según la cobertura de IDECOR (2023), lo quemado fue sobre todo matorral o arbustal (38 %) y pastizal natural (37 %), seguido de bosque (15 %) y arbustal con rocas (9 %). Punilla fue el departamento más afectado en 2024, con 21 185 ha. Las tablas completas están en `resultados/tablas/`.
+
+## Limitaciones
+
+- La máscara de nubes usa la banda QA60, que es gruesa; con la banda SCL o Cloud Score+ el enmascarado sería más fino.
+- `mosaic()` toma el último píxel válido de cada período en lugar de una mediana.
+- El RF se entrenó con todas las muestras, sin separar un conjunto de validación; la única evaluación es contra el perímetro de IDECOR y solo para quemado y no quemado.
+- El NDII y la altitud SRTM se calculan pero no entran al RF.
+- La resolución temporal de Sentinel-2 y la nubosidad limitan qué fechas se pueden usar justo después del fuego.
+
+## Conclusiones
+
+La región del Valle de Punilla es muy vulnerable a los incendios forestales. El dNBR y la clasificación Random Forest permitieron delimitar y cuantificar el área afectada, y los resultados coinciden en gran medida con los publicados por la autoridad de aplicación (fiabilidad del productor 0,927 y del usuario 0,989). Los focos de calor de FIRMS mostraron la evolución y propagación del incendio, y combinar fuentes como las emisiones, la cobertura afectada y la serie temporal de NDVI enriquece el análisis.
+
+Las herramientas son de acceso libre, cubren áreas grandes con bajo costo de cómputo y permiten armar apps para los organismos responsables. Como siguientes pasos quedan mejorar la máscara de nubes, validar el RF con muestras independientes y llevar los mapas a talleres con actores locales para la prevención y la respuesta temprana.
+
+**Declaration of generative AI use.** The authors used Claude (Anthropic) only to organize this repository and write its documentation (README, results tables and the short comments in the code). The Google Earth Engine script is the authors' adaptation of the code from the workshop "Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine (2024)". The study design, training samples, processing, analysis, results, and conclusions were developed and validated by the authors.
+
+## Referencias
+
+- Hunt, E., Wang, L., Qu, J. y Hao, X. (2012). Remote sensing of fuel moisture content from canopy water indices and normalized dry matter index. *Journal of Applied Remote Sensing*, 6(1). https://doi.org/10.1117/1.JRS.6.061705
+- Keeley, J. E. (2009). Fire intensity, fire severity and burn severity: a brief review and suggested usage. *International Journal of Wildland Fire*, 18(1), 116–126. https://doi.org/10.1071/WF07049
+- Liu, H. y Huete, A. (1995). A feedback based modification of the NDVI to minimize canopy background and atmospheric noise. *IEEE Transactions on Geoscience and Remote Sensing*, 33(2), 457–465. https://doi.org/10.1109/TGRS.1995.8746027
+- McFeeters, S. K. (1996). The use of the Normalized Difference Water Index (NDWI) in the delineation of open water features. *International Journal of Remote Sensing*, 17(7), 1425–1432. https://doi.org/10.1080/01431169608948714
+- Rouse, J., Haas, R., Schell, J. y Deering, D. (1973). Monitoring vegetation systems in the Great Plains with ERTS. *Third ERTS-1 Symposium*, NASA. https://ntrs.nasa.gov/citations/19740022614
+- UN-SPIDER. Recommended Practice: Burn Severity Mapping in Google Earth Engine. https://www.un-spider.org/advisory-support/recommended-practices/recommended-practice-burn-severity
+
+## Cita
+
+Asis, G., Fuentes Montesinos, P. P., Ascolani, F., Silva López, J. O., Giménez, J. D. y Perez Vega, J. C. (2024). *Análisis espacial de incendios forestales del año 2024 mediante Google Earth Engine en la zona de Capilla del Monte, Córdoba, Argentina* [trabajo final]. Instituto Gulich (UNC–CONAE).
