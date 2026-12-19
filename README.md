@@ -2,7 +2,7 @@
 
 Trabajo final grupal del taller *Gestión integral de incendios forestales mediante el uso de la plataforma Google Earth Engine* (2024), dictado en el Instituto de Altos Estudios Espaciales Mario Gulich (UNC–CONAE), Córdoba, Argentina, dentro de los cursos de capacitación de la Red Latinoamericana de Teledetección e Incendios Forestales (RedLaTIF). Los resultados del taller se expusieron en la reunión de la RedLaTIF del 3 y 4 de diciembre de 2024. Equipo de Argentina y Perú.
 
-Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, Jhonsy Omar Silva López, Jorge David Giménez y Jean Carlos Perez Vega.
+Autores: Gastón Asis, Pedro Pablo Fuentes Montesinos, Federico Ascolani, [Jhonsy Omar Silva López](https://github.com/159jho), Jorge David Giménez y Jean Carlos Perez Vega.
 
 ![Severidad del incendio según el dNBR](docs/figuras/mapa_severidad_dnbr.webp)
 
